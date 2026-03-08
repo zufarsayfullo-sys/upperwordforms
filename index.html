@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Formation Quiz · Oxford Navigate</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,700;1,400&family=Mulish:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:      #12100e;
+    --paper:    #faf7f2;
+    --rust:     #b5451b;
+    --rust-lt:  #d4623a;
+    --ochre:    #c9922a;
+    --ochre-lt: #e8b84b;
+    --teal:     #1e6b6b;
+    --red:      #b03030;
+    --green:    #2e7d5a;
+    --border:   rgba(180,150,100,0.25);
+    --glass:    rgba(250,247,242,0.06);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Mulish', sans-serif;
+    min-height: 100vh;
+    background: var(--ink);
+    color: var(--paper);
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ── BACKGROUND ── */
+  .bg {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 70% 50% at 15% 40%, rgba(181,69,27,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 70% at 85% 60%, rgba(30,107,107,0.1) 0%, transparent 60%),
+      linear-gradient(170deg, rgba(18,16,14,0.97) 0%, rgba(28,22,16,0.95) 100%),
+      url('https://images.unsplash.com/photo-1455390582262-044cdead277a?w=1600&q=80') center/cover no-repeat;
+  }
+  .bg-lines {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background-image: repeating-linear-gradient(90deg, transparent, transparent 79px, rgba(181,69,27,0.03) 80px);
+  }
+  .bg-grain {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.3;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  }
+
+  /* ── LAYOUT ── */
+  #app {
+    position: relative; z-index: 10;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px 16px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: rgba(18,16,14,0.9);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 42px 46px;
+    width: 100%; max-width: 780px;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  /* ── INTRO ── */
+  #intro-screen { text-align: center; }
+  .eyebrow {
+    font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--ochre); margin-bottom: 18px; font-weight: 600;
+  }
+  .intro-title {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 42px; line-height: 1.15; margin-bottom: 14px; color: var(--paper);
+  }
+  .intro-title em { color: var(--ochre); font-style: italic; }
+  .intro-desc {
+    color: rgba(250,247,242,0.5); font-size: 15px; line-height: 1.7;
+    max-width: 480px; margin: 0 auto 28px;
+  }
+
+  .error-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 9px;
+    max-width: 560px; margin: 0 auto 30px;
+  }
+  .eg-item {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 9px; padding: 11px 12px; text-align: left;
+  }
+  .eg-wrong { font-size: 11px; color: var(--red); text-decoration: line-through; opacity: 0.8; margin-bottom: 2px; }
+  .eg-right { font-size: 12px; color: var(--green); font-weight: 700; margin-bottom: 3px; }
+  .eg-label { font-size: 10px; color: rgba(255,255,255,0.28); letter-spacing: 1px; text-transform: uppercase; }
+
+  .intro-stats { display:flex; justify-content:center; gap:40px; margin-bottom:32px; }
+  .is-val { font-family:'Libre Baskerville',serif; font-size:28px; color:var(--ochre); }
+  .is-label { font-size:11px; text-transform:uppercase; letter-spacing:2px; color:rgba(255,255,255,0.3); margin-top:2px; }
+
+  /* ── NAME ── */
+  #name-screen { text-align:center; }
+  .name-input {
+    width:100%; max-width:380px;
+    background:rgba(255,255,255,0.05); border:1.5px solid rgba(255,255,255,0.15);
+    border-radius:10px; padding:14px 18px;
+    font-family:'Mulish',sans-serif; font-size:16px; color:var(--paper);
+    outline:none; transition:border-color 0.2s; text-align:center; display:block; margin:0 auto 8px;
+  }
+  .name-input::placeholder { color:rgba(255,255,255,0.22); }
+  .name-input:focus { border-color:var(--ochre); }
+  .name-error { color:var(--red); font-size:13px; margin-bottom:14px; display:none; }
+
+  /* ── QUIZ HEADER ── */
+  .quiz-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
+  .q-badge {
+    font-size:10px; font-weight:700; letter-spacing:3px; text-transform:uppercase;
+    color:var(--ochre); border:1px solid rgba(201,146,42,0.4); padding:4px 12px; border-radius:20px;
+  }
+  .timer-wrap { display:flex; align-items:center; gap:8px; color:rgba(255,255,255,0.45); font-size:13px; }
+  #timer-display {
+    font-family:'Libre Baskerville',serif; font-size:24px; font-weight:700;
+    color:var(--paper); transition:color 0.4s;
+  }
+  #timer-display.warn   { color:#e09a3a; }
+  #timer-display.danger { color:var(--red); animation:blink 0.8s infinite; }
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0.4}}
+
+  /* ── PROGRESS ── */
+  .prog-meta { display:flex; justify-content:space-between; font-size:11px; color:rgba(255,255,255,0.3); letter-spacing:1px; text-transform:uppercase; margin-bottom:8px; }
+  .prog-meta strong { color:rgba(255,255,255,0.7); font-size:13px; }
+  .prog-track { display:flex; gap:3px; height:5px; margin-bottom:28px; }
+  .prog-seg { flex:1; border-radius:3px; background:rgba(255,255,255,0.07); transition:background 0.4s; }
+  .prog-seg.correct { background:var(--green); }
+  .prog-seg.wrong   { background:var(--red); }
+  .prog-seg.active  { background:var(--ochre); animation:segpulse 1s infinite; }
+  @keyframes segpulse{0%,100%{opacity:1}50%{opacity:0.45}}
+
+  /* ── QUESTION ── */
+  .q-num { font-size:11px; letter-spacing:3px; color:var(--ochre); text-transform:uppercase; margin-bottom:10px; }
+  .q-root {
+    font-size:11px; font-weight:700; letter-spacing:3px; text-transform:uppercase;
+    color:rgba(255,255,255,0.3); margin-bottom:14px;
+  }
+  .q-root span {
+    background:rgba(201,146,42,0.15); border:1px solid rgba(201,146,42,0.3);
+    border-radius:6px; padding:3px 10px; color:var(--ochre-lt); letter-spacing:2px;
+  }
+  .q-text {
+    font-family:'Libre Baskerville',serif;
+    font-size:22px; line-height:1.6; color:var(--paper); margin-bottom:28px; min-height:72px;
+  }
+  .q-text mark {
+    background:transparent; color:var(--ochre-lt);
+    border-bottom:2px dashed rgba(201,146,42,0.45); font-style:italic;
+  }
+
+  /* ── OPTIONS ── */
+  .options { display:flex; flex-direction:column; gap:10px; margin-bottom:26px; }
+  .opt {
+    position:relative; cursor:pointer;
+    background:rgba(255,255,255,0.03); border:1.5px solid rgba(255,255,255,0.08);
+    border-radius:10px; padding:14px 18px 14px 50px;
+    font-size:15px; color:rgba(255,255,255,0.75); font-family:'Mulish',sans-serif;
+    transition:all 0.2s; user-select:none;
+  }
+  .opt:hover:not(.disabled) {
+    background:rgba(201,146,42,0.1); border-color:rgba(201,146,42,0.35);
+    color:var(--paper); transform:translateX(4px);
+  }
+  .opt-lbl {
+    position:absolute; left:15px; top:50%; transform:translateY(-50%);
+    width:22px; height:22px; border-radius:50%;
+    border:1.5px solid rgba(255,255,255,0.18);
+    display:flex; align-items:center; justify-content:center;
+    font-size:10px; font-weight:700; color:rgba(255,255,255,0.35); transition:all 0.2s;
+  }
+  .opt:hover:not(.disabled) .opt-lbl { border-color:var(--ochre); color:var(--ochre); }
+  .opt.selected { background:rgba(201,146,42,0.12); border-color:var(--ochre); color:var(--paper); }
+  .opt.selected .opt-lbl { background:var(--ochre); border-color:var(--ochre); color:var(--ink); }
+  .opt.correct-ans { background:rgba(46,125,90,0.18); border-color:var(--green); color:var(--paper); animation:pop 0.35s ease; }
+  .opt.correct-ans .opt-lbl { background:var(--green); border-color:var(--green); color:#fff; }
+  .opt.wrong-ans { background:rgba(176,48,48,0.14); border-color:var(--red); color:rgba(255,255,255,0.5); }
+  .opt.wrong-ans .opt-lbl { background:var(--red); border-color:var(--red); color:#fff; }
+  .opt.disabled { cursor:default; pointer-events:none; }
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+
+  /* ── FEEDBACK ── */
+  .feedback { border-radius:10px; padding:13px 16px; margin-bottom:20px; font-size:14px; line-height:1.6; display:none; animation:fadeup 0.3s ease; }
+  .feedback.show { display:block; }
+  .feedback.ok  { background:rgba(46,125,90,0.15); border-left:3px solid var(--green); }
+  .feedback.bad { background:rgba(176,48,48,0.15); border-left:3px solid var(--red); }
+  @keyframes fadeup{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ── BUTTONS ── */
+  .btn-row { display:flex; justify-content:flex-end; gap:10px; }
+  .btn { font-family:'Mulish',sans-serif; font-size:14px; font-weight:700; padding:11px 26px; border-radius:9px; border:none; cursor:pointer; transition:all 0.2s; }
+  .btn-primary { background:linear-gradient(135deg,var(--ochre),#8a5a10); color:var(--paper); }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(201,146,42,0.3); }
+  .btn-ghost { background:transparent; color:rgba(255,255,255,0.4); border:1px solid rgba(255,255,255,0.13); }
+  .btn-ghost:hover { color:var(--paper); border-color:rgba(255,255,255,0.3); background:rgba(255,255,255,0.05); }
+
+  /* ── RESULT ── */
+  #result-screen { text-align:center; }
+  .result-ring {
+    width:130px; height:130px; margin:0 auto 26px; border-radius:50%;
+    position:relative; display:flex; align-items:center; justify-content:center;
+    background:conic-gradient(var(--green) 0deg, var(--green) var(--deg), rgba(255,255,255,0.06) var(--deg));
+    box-shadow:0 0 50px rgba(46,125,90,0.2);
+  }
+  .result-ring::before { content:''; position:absolute; inset:10px; border-radius:50%; background:rgba(18,16,14,0.95); }
+  .result-score { position:relative; z-index:1; font-family:'Libre Baskerville',serif; font-size:38px; font-weight:700; }
+  .result-score span { font-size:14px; color:rgba(255,255,255,0.4); display:block; font-family:'Mulish',sans-serif; font-weight:400; }
+  .result-title { font-family:'Libre Baskerville',serif; font-size:30px; margin-bottom:8px; color:var(--paper); }
+  .result-sub { color:rgba(255,255,255,0.4); font-size:15px; margin-bottom:28px; }
+  .result-stats { display:flex; justify-content:center; gap:32px; margin-bottom:32px; }
+  .rs-val { font-family:'Libre Baskerville',serif; font-size:30px; font-weight:700; }
+  .rs-val.g { color:var(--green); } .rs-val.r { color:var(--red); }
+  .rs-label { font-size:11px; text-transform:uppercase; letter-spacing:2px; color:rgba(255,255,255,0.3); margin-top:2px; }
+
+  /* ── TIMEOUT ── */
+  #timeout-screen { text-align:center; }
+  .to-icon { font-size:52px; margin-bottom:14px; }
+  .to-title { font-family:'Libre Baskerville',serif; font-size:32px; margin-bottom:8px; }
+  .to-sub { color:rgba(255,255,255,0.4); font-size:15px; margin-bottom:26px; }
+
+  .hidden { display:none!important; }
+
+  @media(max-width:600px){
+    .card { padding:28px 20px; }
+    .q-text { font-size:18px; }
+    .intro-title { font-size:30px; }
+    .error-grid { grid-template-columns:repeat(2,1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="bg-lines"></div>
+<div class="bg-grain"></div>
+
+<div id="app">
+<div class="card">
+
+  <!-- INTRO -->
+  <div id="intro-screen">
+    <div class="eyebrow">Oxford Navigate · Upper Intermediate</div>
+    <h1 class="intro-title">Word<br><em>Formation</em></h1>
+    <p class="intro-desc">Choose the correctly formed word to complete each sentence. Targeted at the exact mistakes upper-intermediate learners make most.</p>
+    <div class="error-grid">
+      <div class="eg-item">
+        <div class="eg-wrong">carefull</div>
+        <div class="eg-right">careful</div>
+        <div class="eg-label">adj spelling</div>
+      </div>
+      <div class="eg-item">
+        <div class="eg-wrong">beautiful-written</div>
+        <div class="eg-right">beautifully-written</div>
+        <div class="eg-label">adj → adverb</div>
+      </div>
+      <div class="eg-item">
+        <div class="eg-wrong">fresh painted</div>
+        <div class="eg-right">freshly painted</div>
+        <div class="eg-label">adj → adverb</div>
+      </div>
+      <div class="eg-item">
+        <div class="eg-wrong">interesting, …</div>
+        <div class="eg-right">Interestingly, …</div>
+        <div class="eg-label">sentence adverb</div>
+      </div>
+      <div class="eg-item">
+        <div class="eg-wrong">applied form</div>
+        <div class="eg-right">application form</div>
+        <div class="eg-label">verb → noun</div>
+      </div>
+      <div class="eg-item">
+        <div class="eg-wrong">photographing</div>
+        <div class="eg-right">photography</div>
+        <div class="eg-label">gerund → noun</div>
+      </div>
+      <div class="eg-item">
+        <div class="eg-wrong">week programme</div>
+        <div class="eg-right">weekly programme</div>
+        <div class="eg-label">noun → adj</div>
+      </div>
+      <div class="eg-item">
+        <div class="eg-wrong">dramatic risen</div>
+        <div class="eg-right">dramatically risen</div>
+        <div class="eg-label">adj → adverb</div>
+      </div>
+      <div class="eg-item">
+        <div class="eg-wrong">Interested, …</div>
+        <div class="eg-right">Interestingly, …</div>
+        <div class="eg-label">adj → sent. adverb</div>
+      </div>
+    </div>
+    <div class="intro-stats">
+      <div><div class="is-val">100</div><div class="is-label">Questions</div></div>
+      <div><div class="is-val">10</div><div class="is-label">Per Round</div></div>
+      <div><div class="is-val">5:00</div><div class="is-label">Timer</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="goToName()">Begin Quiz →</button>
+  </div>
+
+  <!-- NAME -->
+  <div id="name-screen" class="hidden">
+    <div class="eyebrow">Oxford Navigate · Upper Intermediate</div>
+    <h2 style="font-family:'Libre Baskerville',serif;font-size:28px;margin-bottom:12px">Before you begin…</h2>
+    <p style="color:rgba(255,255,255,0.45);font-size:15px;margin-bottom:24px">Enter your name so your teacher can see your results.</p>
+    <input type="text" id="student-name" class="name-input" placeholder="Your full name" maxlength="60"
+      onkeydown="if(event.key==='Enter')confirmName()" />
+    <div class="name-error" id="name-error">Please enter your name to continue.</div>
+    <button class="btn btn-primary" onclick="confirmName()">Start Quiz →</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-screen" class="hidden">
+    <div class="quiz-header">
+      <div class="q-badge">Word Formation</div>
+      <div class="timer-wrap"><span>⏱</span><span id="timer-display">5:00</span></div>
+    </div>
+    <div class="prog-meta"><span>Progress</span><strong id="prog-label">1 / 10</strong></div>
+    <div class="prog-track" id="prog-track"></div>
+    <div class="q-num" id="q-num">Question 1</div>
+    <div class="q-root" id="q-root">Base word: <span id="root-word">—</span></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="skipQ()">Skip</button>
+      <button class="btn btn-primary" id="next-btn" onclick="nextQ()" style="display:none">Next →</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-screen" class="hidden">
+    <div class="result-ring" id="result-ring">
+      <div class="result-score" id="result-score">0<span>/ 10</span></div>
+    </div>
+    <h2 class="result-title" id="result-title">Well done!</h2>
+    <p class="result-sub" id="result-sub"></p>
+    <div class="result-stats">
+      <div><div class="rs-val g" id="rs-correct">0</div><div class="rs-label">Correct</div></div>
+      <div><div class="rs-val r" id="rs-wrong">0</div><div class="rs-label">Wrong</div></div>
+      <div><div class="rs-val" id="rs-skip" style="color:rgba(255,255,255,0.35)">0</div><div class="rs-label">Skipped</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="startQuiz()">Try Again →</button>
+  </div>
+
+  <!-- TIMEOUT -->
+  <div id="timeout-screen" class="hidden">
+    <div class="to-icon">⌛</div>
+    <h2 class="to-title">Time's Up!</h2>
+    <p class="to-sub">You ran out of time.</p>
+    <div class="result-stats">
+      <div><div class="rs-val g" id="to-correct">0</div><div class="rs-label">Correct</div></div>
+      <div><div class="rs-val r" id="to-wrong">0</div><div class="rs-label">Wrong</div></div>
+      <div><div class="rs-val" id="to-skip" style="color:rgba(255,255,255,0.35)">0</div><div class="rs-label">Skipped</div></div>
+    </div>
+    <button class="btn btn-primary" style="margin-top:20px" onclick="startQuiz()">Try Again →</button>
+  </div>
+
+</div>
+</div>
+
+<script>
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbzvhd9K2CVC9_EPkhAEYFDp8K1CBpGUWNrEAEVC4w4Q8eHh5uDFO_aaKPMcH-Tajv5U/exec';
+
+// ═══════════════════════════════════════════════════════════════════════
+// QUESTION BANK — 100 questions targeting real student word-formation errors
+//
+// ERROR TAGS:
+//  [ADV]   adjective → adverb (modifying verb/past participle)
+//  [SADV]  adjective/participle → sentence adverb
+//  [ADJ]   noun/verb → adjective (inc. spelling errors like -full → -ful)
+//  [NOUN]  verb/gerund → correct noun form
+//  [SPELL] common spelling errors in word formation
+// ═══════════════════════════════════════════════════════════════════════
+const ALL_QUESTIONS = [
+
+  // ── [SPELL] -ful spelling (one l, not two) ──────────────────────────
+  { tag:"SPELL", root:"care",
+    q:"I advise you to be very ___ what you say to her. She's not to be trusted!",
+    opts:["carefull","careful","caring","cared"], a:1,
+    exp:"<strong>careful</strong> — adjectives ending in <em>-ful</em> have only ONE 'l'. <em>Carefull</em> is a very common spelling mistake." },
+  { tag:"SPELL", root:"hope",
+    q:"We were ___ that the weather would improve before the weekend.",
+    opts:["hopefull","hopeful","hoping","hoped"], a:1,
+    exp:"<strong>hopeful</strong> — one 'l' in <em>-ful</em> adjectives. Never <em>hopefull</em>." },
+  { tag:"SPELL", root:"use",
+    q:"This old dictionary is still very ___ for checking spellings.",
+    opts:["usefull","useful","using","usable"], a:1,
+    exp:"<strong>useful</strong> — <em>-ful</em> suffix always has one 'l'." },
+  { tag:"SPELL", root:"grace",
+    q:"The ballet dancer moved in a very ___ way across the stage.",
+    opts:["gracefull","graceful","gracious","gracing"], a:1,
+    exp:"<strong>graceful</strong> — one 'l'. <em>Gracefull</em> is incorrect." },
+  { tag:"SPELL", root:"power",
+    q:"The prime minister gave a ___ speech that moved the entire audience.",
+    opts:["powerfull","powerful","powering","powered"], a:1,
+    exp:"<strong>powerful</strong> — <em>-ful</em> suffix = one 'l' always." },
+  { tag:"SPELL", root:"peace",
+    q:"The countryside in the early morning is incredibly ___.",
+    opts:["peacefull","peaceful","peacing","peaced"], a:1,
+    exp:"<strong>peaceful</strong> — one 'l' in <em>-ful</em>." },
+  { tag:"SPELL", root:"skill",
+    q:"She is a very ___ negotiator who always gets what she wants.",
+    opts:["skillfull","skilfull","skilful","skillful"], a:2,
+    exp:"<strong>skilful</strong> (British English) — one 'l' in both the stem and the suffix in British spelling." },
+  { tag:"SPELL", root:"success",
+    q:"The launch of the new product was extremely ___.",
+    opts:["successfull","successful","succeeding","succeeded"], a:1,
+    exp:"<strong>successful</strong> — one 'l' in <em>-ful</em>, though the base word <em>success</em> has double 's'." },
+
+  // ── [ADV] adjective → adverb modifying verb or past participle ───────
+  { tag:"ADV", root:"beauty",
+    q:"My friend thought it was a ___-written poem which was full of emotions.",
+    opts:["beautiful","beautifully","beauteous","beautified"], a:1,
+    exp:"<strong>beautifully</strong> — when modifying a past participle (written), we need an adverb (-ly form), not an adjective." },
+  { tag:"ADV", root:"fresh",
+    q:"This smells like a ___ painted room; don't you agree?",
+    opts:["fresh","freshly","fresher","freshened"], a:1,
+    exp:"<strong>freshly</strong> — the adverb <em>freshly</em> modifies the past participle <em>painted</em>. An adjective cannot modify a verb form." },
+  { tag:"ADV", root:"drama",
+    q:"The cost of public transport has risen ___ in the last decade.",
+    opts:["dramatic","drama","dramatically","dramatical"], a:2,
+    exp:"<strong>dramatically</strong> — adverbs modify verbs. <em>Risen</em> is a verb, so it needs the adverb <em>dramatically</em>, not the adjective <em>dramatic</em>." },
+  { tag:"ADV", root:"quick",
+    q:"She ___ realised she had left her passport at home.",
+    opts:["quick","quicken","quickness","quickly"], a:3,
+    exp:"<strong>quickly</strong> — adverb modifying the verb <em>realised</em>." },
+  { tag:"ADV", root:"easy",
+    q:"He ___ passed the driving test on his first attempt.",
+    opts:["easy","eased","easier","easily"], a:3,
+    exp:"<strong>easily</strong> — adverb modifying the verb <em>passed</em>. <em>Easy</em> is an adjective and cannot modify a verb." },
+  { tag:"ADV", root:"perfect",
+    q:"The two pieces of the puzzle fit ___ together.",
+    opts:["perfect","perfection","perfectly","perfectness"], a:2,
+    exp:"<strong>perfectly</strong> — adverb modifying the verb <em>fit</em>." },
+  { tag:"ADV", root:"clear",
+    q:"Please speak more ___ — I can't hear you at the back.",
+    opts:["clear","clearness","clearing","clearly"], a:3,
+    exp:"<strong>clearly</strong> — adverb modifying the verb <em>speak</em>." },
+  { tag:"ADV", root:"careful",
+    q:"You need to read the contract ___ before signing it.",
+    opts:["careful","carefull","carefulness","carefully"], a:3,
+    exp:"<strong>carefully</strong> — adverb modifying the verb <em>read</em>." },
+  { tag:"ADV", root:"recent",
+    q:"The building was ___ renovated and looks completely different now.",
+    opts:["recent","recency","recentness","recently"], a:3,
+    exp:"<strong>recently</strong> — adverb modifying the past participle <em>renovated</em>." },
+  { tag:"ADV", root:"heavy",
+    q:"It has been raining ___ since early this morning.",
+    opts:["heavy","heaviness","heavier","heavily"], a:3,
+    exp:"<strong>heavily</strong> — adverb modifying the verb <em>raining</em>." },
+  { tag:"ADV", root:"sudden",
+    q:"The car stopped ___ and the passengers were thrown forward.",
+    opts:["sudden","sudenly","suddenness","suddenly"], a:3,
+    exp:"<strong>suddenly</strong> — adverb modifying the verb <em>stopped</em>." },
+  { tag:"ADV", root:"wide",
+    q:"The topic is ___ discussed in academic circles.",
+    opts:["wide","wideness","widen","widely"], a:3,
+    exp:"<strong>widely</strong> — adverb modifying the past participle <em>discussed</em>." },
+  { tag:"ADV", root:"strong",
+    q:"He ___ believes that education is the key to success.",
+    opts:["strong","strength","stronger","strongly"], a:3,
+    exp:"<strong>strongly</strong> — adverb modifying the verb <em>believes</em>." },
+  { tag:"ADV", root:"high",
+    q:"The new treatment is ___ recommended by leading specialists.",
+    opts:["high","highly","higher","heighten"], a:1,
+    exp:"<strong>highly</strong> — adverb modifying the past participle <em>recommended</em>." },
+  { tag:"ADV", root:"new",
+    q:"She is a ___ qualified doctor who just finished her residency.",
+    opts:["new","newer","newness","newly"], a:3,
+    exp:"<strong>newly</strong> — adverb modifying the adjective <em>qualified</em>. <em>New qualified</em> is incorrect." },
+
+  // ── [SADV] adjective/participle → sentence adverb ───────────────────
+  { tag:"SADV", root:"interest",
+    q:"___, very little got damaged during the fire.",
+    opts:["Interesting","Interested","Interestingly","Interest"], a:2,
+    exp:"<strong>Interestingly</strong> — at the start of a sentence, we need a <em>sentence adverb</em> (-ly form). <em>Interesting</em> is an adjective; <em>Interested</em> is a past participle — neither can open a sentence as an adverb." },
+  { tag:"SADV", root:"surprise",
+    q:"___, the test results came back completely normal.",
+    opts:["Surprising","Surprised","Surprisingly","Surprise"], a:2,
+    exp:"<strong>Surprisingly</strong> — sentence adverb. <em>Surprising</em> (adjective) and <em>Surprised</em> (participle) cannot function as sentence adverbs." },
+  { tag:"SADV", root:"fortunate",
+    q:"___, nobody was injured in the accident.",
+    opts:["Fortunate","Fortunating","Fortunated","Fortunately"], a:3,
+    exp:"<strong>Fortunately</strong> — sentence adverb formed by adding <em>-ly</em> to the adjective <em>fortunate</em>." },
+  { tag:"SADV", root:"unfortunate",
+    q:"___, we arrived too late to catch the last train.",
+    opts:["Unfortunate","Unfortunating","Unfortunately","Unfortunated"], a:2,
+    exp:"<strong>Unfortunately</strong> — sentence adverb. <em>Unfortunate</em> is the adjective." },
+  { tag:"SADV", root:"obvious",
+    q:"___, the management had not considered the impact on employees.",
+    opts:["Obvious","Obvioused","Obviousness","Obviously"], a:3,
+    exp:"<strong>Obviously</strong> — sentence adverb (-ly form of the adjective <em>obvious</em>)." },
+  { tag:"SADV", root:"clear",
+    q:"___, there has been a serious misunderstanding between the two departments.",
+    opts:["Clear","Cleared","Clearing","Clearly"], a:3,
+    exp:"<strong>Clearly</strong> — sentence adverb modifying the whole statement." },
+  { tag:"SADV", root:"amaze",
+    q:"___, she managed to finish the entire project in just one day.",
+    opts:["Amazing","Amazed","Amazingly","Amazement"], a:2,
+    exp:"<strong>Amazingly</strong> — sentence adverb. <em>Amazing</em> and <em>Amazed</em> are adjectives/participles, not sentence adverbs." },
+  { tag:"SADV", root:"disappoint",
+    q:"___, the concert was cancelled due to the singer's illness.",
+    opts:["Disappointing","Disappointed","Disappointment","Disappointingly"], a:3,
+    exp:"<strong>Disappointingly</strong> — sentence adverb. <em>Disappointing</em> is an adjective." },
+  { tag:"SADV", root:"typical",
+    q:"___, prices rise significantly in the weeks before the holiday season.",
+    opts:["Typical","Typicaling","Typically","Typicalled"], a:2,
+    exp:"<strong>Typically</strong> — sentence adverb formed by adding <em>-ly</em> to <em>typical</em>." },
+  { tag:"SADV", root:"general",
+    q:"___, the students found the exam easier than expected.",
+    opts:["General","Generalled","Generalling","Generally"], a:3,
+    exp:"<strong>Generally</strong> — sentence adverb from the adjective <em>general</em>." },
+
+  // ── [ADJ] noun/verb → adjective ──────────────────────────────────────
+  { tag:"ADJ", root:"week",
+    q:"My ___ fitness programme involves running in the park and two gym visits.",
+    opts:["week","weeks","weeking","weekly"], a:3,
+    exp:"<strong>weekly</strong> — we need an adjective to modify the noun <em>programme</em>. <em>Week</em> is a noun, not an adjective." },
+  { tag:"ADJ", root:"day",
+    q:"She has a strict ___ routine that she never breaks.",
+    opts:["day","days","dayly","daily"], a:3,
+    exp:"<strong>daily</strong> — adjective modifying <em>routine</em>. <em>Day</em> is a noun." },
+  { tag:"ADJ", root:"month",
+    q:"The team holds a ___ meeting to review progress.",
+    opts:["month","months","monthful","monthly"], a:3,
+    exp:"<strong>monthly</strong> — adjective meaning 'every month'. <em>Month</em> cannot directly modify a noun." },
+  { tag:"ADJ", root:"year",
+    q:"The company publishes a ___ report detailing its financial performance.",
+    opts:["year","years","yearful","yearly"], a:3,
+    exp:"<strong>yearly</strong> — adjective meaning 'every year'." },
+  { tag:"ADJ", root:"friend",
+    q:"The staff at the hotel were extremely ___ and helpful.",
+    opts:["friend","friended","friending","friendly"], a:3,
+    exp:"<strong>friendly</strong> — adjective formed by adding <em>-ly</em> to the noun <em>friend</em>." },
+  { tag:"ADJ", root:"cost",
+    q:"The repairs turned out to be far more ___ than expected.",
+    opts:["cost","costing","costed","costly"], a:3,
+    exp:"<strong>costly</strong> — adjective meaning 'expensive'. <em>Cost</em> alone cannot function as a predicate adjective here." },
+  { tag:"ADJ", root:"health",
+    q:"Eating a ___ diet is one of the most important things you can do.",
+    opts:["health","healthing","healthed","healthy"], a:3,
+    exp:"<strong>healthy</strong> — adjective formed from the noun <em>health</em>." },
+  { tag:"ADJ", root:"environment",
+    q:"We should all try to be more ___ in our daily choices.",
+    opts:["environment","environmental","environmenting","environmentful"], a:1,
+    exp:"<strong>environmental</strong> — adjective formed by adding <em>-al</em> to the noun." },
+  { tag:"ADJ", root:"profession",
+    q:"She gave a very ___ presentation that impressed everyone.",
+    opts:["profession","professioning","professionful","professional"], a:3,
+    exp:"<strong>professional</strong> — adjective from the noun <em>profession</em>." },
+  { tag:"ADJ", root:"nature",
+    q:"The product is made entirely from ___ ingredients.",
+    opts:["nature","naturing","natured","natural"], a:3,
+    exp:"<strong>natural</strong> — adjective formed by adding <em>-al</em> to <em>nature</em>." },
+  { tag:"ADJ", root:"tradition",
+    q:"The festival features ___ music and dance from the region.",
+    opts:["tradition","traditioning","traditioned","traditional"], a:3,
+    exp:"<strong>traditional</strong> — adjective from the noun <em>tradition</em> + <em>-al</em>." },
+  { tag:"ADJ", root:"history",
+    q:"The old quarter of the city is a ___ area of great importance.",
+    opts:["history","historying","historied","historical"], a:3,
+    exp:"<strong>historical</strong> — adjective meaning 'relating to history'." },
+
+  // ── [NOUN] verb/gerund → correct noun form ───────────────────────────
+  { tag:"NOUN", root:"apply",
+    q:"Please write all the relevant information into this ___ form.",
+    opts:["applying","applied","appliance","application"], a:3,
+    exp:"<strong>application</strong> — <em>application form</em> is the fixed compound noun. <em>Applied form</em> is not a standard English phrase." },
+  { tag:"NOUN", root:"photograph",
+    q:"After retiring, she decided to take up ___ as a new hobby.",
+    opts:["photographing","photographed","photographer","photography"], a:3,
+    exp:"<strong>photography</strong> — the noun for the activity/art form. <em>Photographing</em> is a gerund (verb form), not the noun for the hobby." },
+  { tag:"NOUN", root:"suggest",
+    q:"The committee reviewed every ___ before making their final decision.",
+    opts:["suggesting","suggested","suggestive","suggestion"], a:3,
+    exp:"<strong>suggestion</strong> — noun from the verb <em>suggest</em> + <em>-ion</em>." },
+  { tag:"NOUN", root:"discuss",
+    q:"After a long ___, they finally reached an agreement.",
+    opts:["discussing","discussed","discussive","discussion"], a:3,
+    exp:"<strong>discussion</strong> — noun from <em>discuss</em> + <em>-ion</em>." },
+  { tag:"NOUN", root:"decide",
+    q:"The board had to make a very difficult ___ about the company's future.",
+    opts:["deciding","decided","decisive","decision"], a:3,
+    exp:"<strong>decision</strong> — noun from <em>decide</em>. Note the spelling change: <em>decide → decision</em>." },
+  { tag:"NOUN", root:"manage",
+    q:"Good time ___ is an essential skill in any professional environment.",
+    opts:["managing","managed","managerial","management"], a:3,
+    exp:"<strong>management</strong> — noun from <em>manage</em> + <em>-ment</em>. <em>Managing</em> is a gerund, not a standalone noun here." },
+  { tag:"NOUN", root:"communicate",
+    q:"Effective ___ is key to any successful working relationship.",
+    opts:["communicating","communicated","communicative","communication"], a:3,
+    exp:"<strong>communication</strong> — noun from <em>communicate</em> + <em>-ion</em>." },
+  { tag:"NOUN", root:"achieve",
+    q:"Winning the scholarship was her greatest ___ to date.",
+    opts:["achieving","achieved","achievable","achievement"], a:3,
+    exp:"<strong>achievement</strong> — noun from <em>achieve</em> + <em>-ment</em>." },
+  { tag:"NOUN", root:"investigate",
+    q:"The police launched a full ___ into the incident.",
+    opts:["investigating","investigated","investigative","investigation"], a:3,
+    exp:"<strong>investigation</strong> — noun from <em>investigate</em> + <em>-ion</em>." },
+  { tag:"NOUN", root:"introduce",
+    q:"The ___ of new technology has transformed the industry.",
+    opts:["introducing","introduced","introductive","introduction"], a:3,
+    exp:"<strong>introduction</strong> — noun from <em>introduce</em> + <em>-tion</em>." },
+  { tag:"NOUN", root:"educate",
+    q:"Access to quality ___ is a fundamental human right.",
+    opts:["educating","educated","educative","education"], a:3,
+    exp:"<strong>education</strong> — noun from <em>educate</em> + <em>-ion</em>." },
+  { tag:"NOUN", root:"organise",
+    q:"The ___ of the annual conference takes months of careful planning.",
+    opts:["organising","organised","organisational","organisation"], a:3,
+    exp:"<strong>organisation</strong> — noun from <em>organise</em> + <em>-ation</em>." },
+  { tag:"NOUN", root:"admire",
+    q:"She has always had a great ___ for people who overcome adversity.",
+    opts:["admiring","admired","admirable","admiration"], a:3,
+    exp:"<strong>admiration</strong> — noun from <em>admire</em>. Note: <em>admire → admiration</em> (not <em>admiring</em>)." },
+  { tag:"NOUN", root:"collect",
+    q:"He has an impressive ___ of vintage stamps from around the world.",
+    opts:["collecting","collected","collective","collection"], a:3,
+    exp:"<strong>collection</strong> — noun meaning a group of collected items. <em>Collecting</em> is the activity (gerund), not the name of the hobby/object." },
+  { tag:"NOUN", root:"qualify",
+    q:"You will need a professional ___ to apply for this position.",
+    opts:["qualifying","qualified","qualitative","qualification"], a:3,
+    exp:"<strong>qualification</strong> — the noun form. <em>Qualifying</em> is a verb form, not the correct noun here." },
+
+  // ── MIXED REVISION ───────────────────────────────────────────────────
+  { tag:"MIX", root:"harm",
+    q:"The chemicals in that product are potentially ___ to the skin.",
+    opts:["harm","harming","harmfull","harmful"], a:3,
+    exp:"<strong>harmful</strong> — adjective with <em>-ful</em> (one 'l'). <em>Harmfull</em> is a spelling error." },
+  { tag:"MIX", root:"complete",
+    q:"The renovation of the town hall has been ___ finished.",
+    opts:["complete","completeness","completely","completing"], a:2,
+    exp:"<strong>completely</strong> — adverb modifying the past participle <em>finished</em>." },
+  { tag:"MIX", root:"science",
+    q:"There is no ___ evidence to support that claim.",
+    opts:["science","sciencing","scienced","scientific"], a:3,
+    exp:"<strong>scientific</strong> — adjective from the noun <em>science</em>." },
+  { tag:"MIX", root:"excite",
+    q:"___, the results exceeded all our expectations.",
+    opts:["Exciting","Excited","Excitingly","Excitement"], a:2,
+    exp:"<strong>Excitingly</strong> — sentence adverb. <em>Exciting</em> and <em>Excited</em> are adjectives/participles." },
+  { tag:"MIX", root:"employ",
+    q:"The new scheme aims to reduce ___ in rural areas.",
+    opts:["employing","employed","employer","unemployment"], a:3,
+    exp:"<strong>unemployment</strong> — noun with negative prefix <em>un-</em> + <em>-ment</em>." },
+  { tag:"MIX", root:"correct",
+    q:"Please fill in all the fields ___ before submitting the form.",
+    opts:["correct","correctness","correcting","correctly"], a:3,
+    exp:"<strong>correctly</strong> — adverb modifying the verb <em>fill in</em>." },
+  { tag:"MIX", root:"hard",
+    q:"She worked ___ throughout the semester and deserved her grade.",
+    opts:["hard","hardly","hardness","harder"], a:0,
+    exp:"<strong>hard</strong> — <em>hard</em> is both an adjective and an adverb. <em>Hardly</em> means 'almost not', which is a completely different meaning." },
+  { tag:"MIX", root:"appear",
+    q:"The sudden ___ of the celebrity caused chaos in the crowd.",
+    opts:["appearing","appeared","appearance","apparence"], a:2,
+    exp:"<strong>appearance</strong> — noun from <em>appear</em> + <em>-ance</em>. Note the spelling: not <em>apparence</em>." },
+  { tag:"MIX", root:"rely",
+    q:"She is extremely ___ — she has never missed a deadline.",
+    opts:["rely","relying","reliable","reliance"], a:2,
+    exp:"<strong>reliable</strong> — adjective from <em>rely</em> + <em>-able</em> (with spelling change: <em>rely → reli-able</em>)." },
+  { tag:"MIX", root:"nation",
+    q:"The company operates at an ___ level across 40 countries.",
+    opts:["nation","naturing","nationed","international"], a:3,
+    exp:"<strong>international</strong> — adjective formed with prefix <em>inter-</em> + <em>nation</em> + <em>-al</em>." },
+  { tag:"MIX", root:"beauty",
+    q:"The garden was ___ maintained with flowers of every colour.",
+    opts:["beautiful","beautify","beauteous","beautifully"], a:3,
+    exp:"<strong>beautifully</strong> — adverb modifying the past participle <em>maintained</em>." },
+  { tag:"MIX", root:"thought",
+    q:"It was very ___ of you to remember my birthday.",
+    opts:["thought","thoughts","thoughtfull","thoughtful"], a:3,
+    exp:"<strong>thoughtful</strong> — adjective with <em>-ful</em> (one 'l'). <em>Thoughtfull</em> is a common spelling error." },
+  { tag:"MIX", root:"create",
+    q:"The award recognises outstanding ___ in the field of digital arts.",
+    opts:["creating","created","creative","creativity"], a:3,
+    exp:"<strong>creativity</strong> — abstract noun from the adjective <em>creative</em> + <em>-ity</em>." },
+];
+
+// ═══════════════════════════════════════════════════
+// STATE & ENGINE
+// ═══════════════════════════════════════════════════
+let questions=[], current=0, score=0, wrongCount=0, skipCount=0;
+let answered=false, timer=null, timeLeft=300, segStates=[];
+let studentName='', answerLog=[];
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function goToName(){
+  show('name-screen');
+  setTimeout(()=>document.getElementById('student-name').focus(),100);
+}
+
+function confirmName(){
+  const v=document.getElementById('student-name').value.trim();
+  const err=document.getElementById('name-error');
+  if(!v){err.style.display='block';return;}
+  err.style.display='none';
+  studentName=v;
+  startQuiz();
+}
+
+function startQuiz(){
+  questions=shuffle(ALL_QUESTIONS).slice(0,10);
+  answerLog=[];
+  current=0;score=0;wrongCount=0;skipCount=0;
+  timeLeft=300;answered=false;
+  segStates=Array(10).fill('pending');
+  show('quiz-screen');
+  buildProg();
+  loadQ();
+  startTimer();
+}
+
+function show(id){
+  ['intro-screen','name-screen','quiz-screen','result-screen','timeout-screen'].forEach(s=>{
+    document.getElementById(s).classList.add('hidden');
+  });
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function buildProg(){
+  const t=document.getElementById('prog-track');
+  t.innerHTML='';
+  for(let i=0;i<10;i++){
+    const s=document.createElement('div');
+    s.className='prog-seg';s.id='seg-'+i;
+    t.appendChild(s);
+  }
+  updateProg();
+}
+
+function updateProg(){
+  for(let i=0;i<10;i++){
+    const s=document.getElementById('seg-'+i);
+    s.className='prog-seg';
+    if(segStates[i]==='correct')s.classList.add('correct');
+    else if(segStates[i]==='wrong')s.classList.add('wrong');
+    else if(i===current&&segStates[i]==='pending')s.classList.add('active');
+  }
+}
+
+function loadQ(){
+  answered=false;
+  const q=questions[current];
+  document.getElementById('q-num').textContent=`Question ${current+1}`;
+  document.getElementById('prog-label').textContent=`${current+1} / 10`;
+  document.getElementById('root-word').textContent=q.root.toUpperCase();
+  document.getElementById('q-text').innerHTML=q.q.replace('___','<mark>___</mark>');
+  document.getElementById('feedback').className='feedback';
+
+  const correctText=q.opts[q.a];
+  const shuffled=shuffle([...q.opts]);
+  q._shuffled=shuffled;
+  q._ci=shuffled.indexOf(correctText);
+
+  const con=document.getElementById('options');
+  con.innerHTML='';
+  const labels=['A','B','C','D'];
+  shuffled.forEach((opt,i)=>{
+    const d=document.createElement('div');
+    d.className='opt';
+    d.innerHTML=`<span class="opt-lbl">${labels[i]}</span>${opt}`;
+    d.onclick=()=>selectA(i);
+    con.appendChild(d);
+  });
+  document.getElementById('next-btn').style.display='none';
+  updateProg();
+}
+
+function selectA(idx){
+  if(answered)return;
+  answered=true;
+  const q=questions[current];
+  const opts=document.querySelectorAll('.opt');
+  opts.forEach(o=>o.classList.add('disabled'));
+  const ci=q._ci;
+  const fb=document.getElementById('feedback');
+  if(idx===ci){
+    opts[idx].classList.add('correct-ans');
+    score++;segStates[current]='correct';
+    fb.className='feedback ok show';
+    fb.innerHTML=`✓ Correct! ${q.exp}`;
+    answerLog.push({q:q.q,root:q.root,chosen:q._shuffled[idx],correct:q._shuffled[ci],result:'correct',tag:q.tag});
+  } else {
+    opts[idx].classList.add('wrong-ans');
+    opts[ci].classList.add('correct-ans');
+    wrongCount++;segStates[current]='wrong';
+    fb.className='feedback bad show';
+    fb.innerHTML=`✗ Incorrect. The answer is <strong>${q._shuffled[ci]}</strong>. ${q.exp}`;
+    answerLog.push({q:q.q,root:q.root,chosen:q._shuffled[idx],correct:q._shuffled[ci],result:'wrong',tag:q.tag});
+  }
+  updateProg();
+  document.getElementById('next-btn').style.display='inline-block';
+}
+
+function skipQ(){
+  if(answered)return;
+  answered=true;skipCount++;segStates[current]='wrong';
+  const q=questions[current];
+  const opts=document.querySelectorAll('.opt');
+  opts.forEach(o=>o.classList.add('disabled'));
+  opts[q._ci].classList.add('correct-ans');
+  const fb=document.getElementById('feedback');
+  fb.className='feedback bad show';
+  fb.innerHTML=`Skipped. The answer was <strong>${q._shuffled[q._ci]}</strong>. ${q.exp}`;
+  answerLog.push({q:q.q,root:q.root,chosen:'(skipped)',correct:q._shuffled[q._ci],result:'skipped',tag:q.tag});
+  updateProg();
+  document.getElementById('next-btn').style.display='inline-block';
+}
+
+function nextQ(){
+  current++;
+  if(current>=10)endQuiz();
+  else loadQ();
+}
+
+function endQuiz(){
+  clearInterval(timer);
+  const pct=Math.round((score/10)*100);
+  document.getElementById('result-ring').style.setProperty('--deg',(score/10)*360+'deg');
+  document.getElementById('result-score').innerHTML=`${score}<span>/ 10</span>`;
+  document.getElementById('rs-correct').textContent=score;
+  document.getElementById('rs-wrong').textContent=wrongCount;
+  document.getElementById('rs-skip').textContent=skipCount;
+  let title,sub;
+  if(score>=9){title='Outstanding! 🏆';sub='Excellent word formation skills!';}
+  else if(score>=7){title='Well Done! 🎉';sub='Great work on word formation.';}
+  else if(score>=5){title='Good Effort! 📚';sub='Keep practising the patterns.';}
+  else{title='Keep Practising! 💪';sub='Review the word formation rules and try again.';}
+  document.getElementById('result-title').textContent=title;
+  document.getElementById('result-sub').textContent=sub;
+  sendResults('completed');
+  show('result-screen');
+}
+
+function startTimer(){
+  clearInterval(timer);updateTimerDisplay();
+  timer=setInterval(()=>{
+    timeLeft--;updateTimerDisplay();
+    if(timeLeft<=0){clearInterval(timer);timeOut();}
+  },1000);
+}
+
+function updateTimerDisplay(){
+  const m=Math.floor(timeLeft/60),s=timeLeft%60;
+  const el=document.getElementById('timer-display');
+  el.textContent=`${m}:${s.toString().padStart(2,'0')}`;
+  el.className='';
+  if(timeLeft<=30)el.classList.add('danger');
+  else if(timeLeft<=60)el.classList.add('warn');
+}
+
+function timeOut(){
+  document.getElementById('to-correct').textContent=score;
+  document.getElementById('to-wrong').textContent=wrongCount;
+  document.getElementById('to-skip').textContent=skipCount+(10-current-(answered?1:0));
+  sendResults('timeout');
+  show('timeout-screen');
+}
+
+function sendResults(status){
+  const pct=Math.round((score/10)*100);
+  const formData=new FormData();
+  formData.append('name',  studentName);
+  formData.append('score', pct);
+  formData.append('date',  new Date().toLocaleString());
+  fetch(SHEETS_URL,{method:'POST',body:formData});
+}
+</script>
+</body>
+</html>
