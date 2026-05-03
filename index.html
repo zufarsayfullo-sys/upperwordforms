@@ -220,6 +220,16 @@
   .rs-val.g { color:var(--green); } .rs-val.r { color:var(--red); }
   .rs-label { font-size:11px; text-transform:uppercase; letter-spacing:2px; color:rgba(255,255,255,0.3); margin-top:2px; }
 
+  /* ── SCORE SENT BADGE ── */
+  .sent-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(46,125,90,0.12); border:1px solid rgba(46,125,90,0.3);
+    border-radius:99px; padding:.4rem 1rem;
+    font-size:12px; letter-spacing:.08em; color:var(--green);
+    margin-bottom:1.5rem; opacity:0; transition:opacity .5s;
+  }
+  .sent-badge.show { opacity:1; }
+
   /* ── TIMEOUT ── */
   #timeout-screen { text-align:center; }
   .to-icon { font-size:52px; margin-bottom:14px; }
@@ -276,28 +286,13 @@
         <div class="eg-label">verb → noun</div>
       </div>
       <div class="eg-item">
-        <div class="eg-wrong">photographing</div>
-        <div class="eg-right">photography</div>
-        <div class="eg-label">gerund → noun</div>
-      </div>
-      <div class="eg-item">
         <div class="eg-wrong">week programme</div>
         <div class="eg-right">weekly programme</div>
         <div class="eg-label">noun → adj</div>
       </div>
-      <div class="eg-item">
-        <div class="eg-wrong">dramatic risen</div>
-        <div class="eg-right">dramatically risen</div>
-        <div class="eg-label">adj → adverb</div>
-      </div>
-      <div class="eg-item">
-        <div class="eg-wrong">Interested, …</div>
-        <div class="eg-right">Interestingly, …</div>
-        <div class="eg-label">adj → sent. adverb</div>
-      </div>
     </div>
     <div class="intro-stats">
-      <div><div class="is-val">100</div><div class="is-label">Questions</div></div>
+      <div><div class="is-val">20</div><div class="is-label">Questions</div></div>
       <div><div class="is-val">10</div><div class="is-label">Per Round</div></div>
       <div><div class="is-val">5:00</div><div class="is-label">Timer</div></div>
     </div>
@@ -346,6 +341,7 @@
       <div><div class="rs-val r" id="rs-wrong">0</div><div class="rs-label">Wrong</div></div>
       <div><div class="rs-val" id="rs-skip" style="color:rgba(255,255,255,0.35)">0</div><div class="rs-label">Skipped</div></div>
     </div>
+    <div class="sent-badge" id="sent-badge">✓ Score sent to leaderboard</div>
     <button class="btn btn-primary" onclick="startQuiz()">Try Again →</button>
   </div>
 
@@ -369,325 +365,140 @@
 const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbzvhd9K2CVC9_EPkhAEYFDp8K1CBpGUWNrEAEVC4w4Q8eHh5uDFO_aaKPMcH-Tajv5U/exec';
 
 // ═══════════════════════════════════════════════════════════════════════
-// QUESTION BANK — 100 questions targeting real student word-formation errors
-//
-// ERROR TAGS:
-//  [ADV]   adjective → adverb (modifying verb/past participle)
-//  [SADV]  adjective/participle → sentence adverb
-//  [ADJ]   noun/verb → adjective (inc. spelling errors like -full → -ful)
-//  [NOUN]  verb/gerund → correct noun form
-//  [SPELL] common spelling errors in word formation
+// QUESTION BANK — 20 questions
+// 10 from the exercise in the photo + 10 from the original bank
 // ═══════════════════════════════════════════════════════════════════════
 const ALL_QUESTIONS = [
 
-  // ── [SPELL] -ful spelling (one l, not two) ──────────────────────────
-  { tag:"SPELL", root:"care",
-    q:"I advise you to be very ___ what you say to her. She's not to be trusted!",
-    opts:["carefull","careful","caring","cared"], a:1,
-    exp:"<strong>careful</strong> — adjectives ending in <em>-ful</em> have only ONE 'l'. <em>Carefull</em> is a very common spelling mistake." },
-  { tag:"SPELL", root:"hope",
-    q:"We were ___ that the weather would improve before the weekend.",
-    opts:["hopefull","hopeful","hoping","hoped"], a:1,
-    exp:"<strong>hopeful</strong> — one 'l' in <em>-ful</em> adjectives. Never <em>hopefull</em>." },
-  { tag:"SPELL", root:"use",
-    q:"This old dictionary is still very ___ for checking spellings.",
-    opts:["usefull","useful","using","usable"], a:1,
-    exp:"<strong>useful</strong> — <em>-ful</em> suffix always has one 'l'." },
-  { tag:"SPELL", root:"grace",
-    q:"The ballet dancer moved in a very ___ way across the stage.",
-    opts:["gracefull","graceful","gracious","gracing"], a:1,
-    exp:"<strong>graceful</strong> — one 'l'. <em>Gracefull</em> is incorrect." },
-  { tag:"SPELL", root:"power",
-    q:"The prime minister gave a ___ speech that moved the entire audience.",
-    opts:["powerfull","powerful","powering","powered"], a:1,
-    exp:"<strong>powerful</strong> — <em>-ful</em> suffix = one 'l' always." },
-  { tag:"SPELL", root:"peace",
-    q:"The countryside in the early morning is incredibly ___.",
-    opts:["peacefull","peaceful","peacing","peaced"], a:1,
-    exp:"<strong>peaceful</strong> — one 'l' in <em>-ful</em>." },
-  { tag:"SPELL", root:"skill",
-    q:"She is a very ___ negotiator who always gets what she wants.",
-    opts:["skillfull","skilfull","skilful","skillful"], a:2,
-    exp:"<strong>skilful</strong> (British English) — one 'l' in both the stem and the suffix in British spelling." },
-  { tag:"SPELL", root:"success",
-    q:"The launch of the new product was extremely ___.",
-    opts:["successfull","successful","succeeding","succeeded"], a:1,
-    exp:"<strong>successful</strong> — one 'l' in <em>-ful</em>, though the base word <em>success</em> has double 's'." },
+  // ── FROM THE PHOTO EXERCISE ──────────────────────────────────────────
 
-  // ── [ADV] adjective → adverb modifying verb or past participle ───────
-  { tag:"ADV", root:"beauty",
-    q:"My friend thought it was a ___-written poem which was full of emotions.",
-    opts:["beautiful","beautifully","beauteous","beautified"], a:1,
-    exp:"<strong>beautifully</strong> — when modifying a past participle (written), we need an adverb (-ly form), not an adjective." },
-  { tag:"ADV", root:"fresh",
-    q:"This smells like a ___ painted room; don't you agree?",
-    opts:["fresh","freshly","fresher","freshened"], a:1,
-    exp:"<strong>freshly</strong> — the adverb <em>freshly</em> modifies the past participle <em>painted</em>. An adjective cannot modify a verb form." },
+  // 1. week → weekly
+  { tag:"ADJ", root:"week",
+    q:"My ___ fitness programme involves running in the park and two visits to the gym.",
+    opts:["week","weeks","weeking","weekly"], a:3,
+    exp:"<strong>weekly</strong> — we need an adjective to modify the noun <em>programme</em>. <em>Week</em> is a noun, not an adjective. Add <em>-ly</em> to form the adjective meaning 'every week'." },
+
+  // 2. drama → dramatically
   { tag:"ADV", root:"drama",
     q:"The cost of public transport has risen ___ in the last decade.",
     opts:["dramatic","drama","dramatically","dramatical"], a:2,
     exp:"<strong>dramatically</strong> — adverbs modify verbs. <em>Risen</em> is a verb, so it needs the adverb <em>dramatically</em>, not the adjective <em>dramatic</em>." },
-  { tag:"ADV", root:"quick",
-    q:"She ___ realised she had left her passport at home.",
-    opts:["quick","quicken","quickness","quickly"], a:3,
-    exp:"<strong>quickly</strong> — adverb modifying the verb <em>realised</em>." },
+
+  // 3. beauty → beautifully
+  { tag:"ADV", root:"beauty",
+    q:"The teacher thought it was a ___-written poem which was full of emotion.",
+    opts:["beautiful","beautifully","beauteous","beautified"], a:1,
+    exp:"<strong>beautifully</strong> — when modifying a past participle (written), we need an adverb (-ly form), not an adjective. <em>Beautiful-written</em> is a very common student error." },
+
+  // 4. fresh → freshly
+  { tag:"ADV", root:"fresh",
+    q:"This smells like a ___ painted room; don't you agree?",
+    opts:["fresh","freshly","fresher","freshened"], a:1,
+    exp:"<strong>freshly</strong> — the adverb <em>freshly</em> modifies the past participle <em>painted</em>. An adjective cannot modify a verb form." },
+
+  // 5. honesty → honest
+  { tag:"ADJ", root:"honest",
+    q:"I have to be ___ with you. I think you're completely in the wrong.",
+    opts:["honesty","dishonest","honestly","honest"], a:3,
+    exp:"<strong>honest</strong> — after the linking verb <em>be</em>, we use a predicate adjective. <em>Honesty</em> is a noun; <em>honestly</em> is an adverb — neither is correct here." },
+
+  // 6. care → careful
+  { tag:"SPELL", root:"care",
+    q:"I advise you to be very ___ what you say to her. She's not to be trusted!",
+    opts:["carefull","careful","caring","cared"], a:1,
+    exp:"<strong>careful</strong> — adjectives ending in <em>-ful</em> have only ONE 'l'. <em>Carefull</em> is a very common spelling mistake. After <em>be</em>, we need a predicate adjective." },
+
+  // 7. remarkable → remarkably (sentence adverb)
+  { tag:"SADV", root:"remarkable",
+    q:"___, very little got damaged during the fire.",
+    opts:["Remarkable","Remarked","Remarkably","Remarkableness"], a:2,
+    exp:"<strong>Remarkably</strong> — at the start of a sentence commenting on the whole event, we need a <em>sentence adverb</em> (-ly form). <em>Remarkable</em> is an adjective and cannot open a sentence this way." },
+
+  // 8. like → likely (it is not very likely)
+  { tag:"ADJ", root:"like",
+    q:"It's not very ___ that you'll find a shop open at this time of night.",
+    opts:["liking","liked","alike","likely"], a:3,
+    exp:"<strong>likely</strong> — <em>likely</em> is an adjective meaning 'probable'. <em>Like</em> cannot be used as an adjective in this structure." },
+
+  // 9. happy → happiness
+  { tag:"NOUN", root:"happy",
+    q:"Everyone was more than ___ to help with the clearing up after the party.",
+    opts:["happiness","happily","happier","happy"], a:3,
+    exp:"<strong>happy</strong> — after <em>more than</em> + <em>be</em>, we need a predicate adjective. <em>Happiness</em> is a noun and cannot follow <em>be</em> as a complement here." },
+
+  // 10. near → nearby (adjective modifying noun)
+  { tag:"ADJ", root:"near",
+    q:"Hari has just built a new house ___ — it's about five minutes from here.",
+    opts:["near","nearly","nearness","nearby"], a:3,
+    exp:"<strong>nearby</strong> — <em>nearby</em> is an adjective/adverb meaning 'not far away'. <em>Nearly</em> means 'almost', which is a completely different meaning." },
+
+  // ── FROM THE ORIGINAL BANK (10 kept) ─────────────────────────────────
+
+  // spell: useful
+  { tag:"SPELL", root:"use",
+    q:"This old dictionary is still very ___ for checking spellings.",
+    opts:["usefull","useful","using","usable"], a:1,
+    exp:"<strong>useful</strong> — <em>-ful</em> suffix always has one 'l'. <em>Usefull</em> is incorrect." },
+
+  // spell: powerful
+  { tag:"SPELL", root:"power",
+    q:"The prime minister gave a ___ speech that moved the entire audience.",
+    opts:["powerfull","powerful","powering","powered"], a:1,
+    exp:"<strong>powerful</strong> — <em>-ful</em> suffix = one 'l' always." },
+
+  // adv: easily
   { tag:"ADV", root:"easy",
     q:"He ___ passed the driving test on his first attempt.",
     opts:["easy","eased","easier","easily"], a:3,
     exp:"<strong>easily</strong> — adverb modifying the verb <em>passed</em>. <em>Easy</em> is an adjective and cannot modify a verb." },
-  { tag:"ADV", root:"perfect",
-    q:"The two pieces of the puzzle fit ___ together.",
-    opts:["perfect","perfection","perfectly","perfectness"], a:2,
-    exp:"<strong>perfectly</strong> — adverb modifying the verb <em>fit</em>." },
-  { tag:"ADV", root:"clear",
-    q:"Please speak more ___ — I can't hear you at the back.",
-    opts:["clear","clearness","clearing","clearly"], a:3,
-    exp:"<strong>clearly</strong> — adverb modifying the verb <em>speak</em>." },
-  { tag:"ADV", root:"careful",
-    q:"You need to read the contract ___ before signing it.",
-    opts:["careful","carefull","carefulness","carefully"], a:3,
-    exp:"<strong>carefully</strong> — adverb modifying the verb <em>read</em>." },
+
+  // adv: recently
   { tag:"ADV", root:"recent",
     q:"The building was ___ renovated and looks completely different now.",
     opts:["recent","recency","recentness","recently"], a:3,
     exp:"<strong>recently</strong> — adverb modifying the past participle <em>renovated</em>." },
-  { tag:"ADV", root:"heavy",
-    q:"It has been raining ___ since early this morning.",
-    opts:["heavy","heaviness","heavier","heavily"], a:3,
-    exp:"<strong>heavily</strong> — adverb modifying the verb <em>raining</em>." },
-  { tag:"ADV", root:"sudden",
-    q:"The car stopped ___ and the passengers were thrown forward.",
-    opts:["sudden","sudenly","suddenness","suddenly"], a:3,
-    exp:"<strong>suddenly</strong> — adverb modifying the verb <em>stopped</em>." },
-  { tag:"ADV", root:"wide",
-    q:"The topic is ___ discussed in academic circles.",
-    opts:["wide","wideness","widen","widely"], a:3,
-    exp:"<strong>widely</strong> — adverb modifying the past participle <em>discussed</em>." },
-  { tag:"ADV", root:"strong",
-    q:"He ___ believes that education is the key to success.",
-    opts:["strong","strength","stronger","strongly"], a:3,
-    exp:"<strong>strongly</strong> — adverb modifying the verb <em>believes</em>." },
-  { tag:"ADV", root:"high",
-    q:"The new treatment is ___ recommended by leading specialists.",
-    opts:["high","highly","higher","heighten"], a:1,
-    exp:"<strong>highly</strong> — adverb modifying the past participle <em>recommended</em>." },
-  { tag:"ADV", root:"new",
-    q:"She is a ___ qualified doctor who just finished her residency.",
-    opts:["new","newer","newness","newly"], a:3,
-    exp:"<strong>newly</strong> — adverb modifying the adjective <em>qualified</em>. <em>New qualified</em> is incorrect." },
 
-  // ── [SADV] adjective/participle → sentence adverb ───────────────────
-  { tag:"SADV", root:"interest",
-    q:"___, very little got damaged during the fire.",
-    opts:["Interesting","Interested","Interestingly","Interest"], a:2,
-    exp:"<strong>Interestingly</strong> — at the start of a sentence, we need a <em>sentence adverb</em> (-ly form). <em>Interesting</em> is an adjective; <em>Interested</em> is a past participle — neither can open a sentence as an adverb." },
+  // sadv: surprisingly
   { tag:"SADV", root:"surprise",
     q:"___, the test results came back completely normal.",
     opts:["Surprising","Surprised","Surprisingly","Surprise"], a:2,
     exp:"<strong>Surprisingly</strong> — sentence adverb. <em>Surprising</em> (adjective) and <em>Surprised</em> (participle) cannot function as sentence adverbs." },
+
+  // sadv: fortunately
   { tag:"SADV", root:"fortunate",
     q:"___, nobody was injured in the accident.",
     opts:["Fortunate","Fortunating","Fortunated","Fortunately"], a:3,
     exp:"<strong>Fortunately</strong> — sentence adverb formed by adding <em>-ly</em> to the adjective <em>fortunate</em>." },
-  { tag:"SADV", root:"unfortunate",
-    q:"___, we arrived too late to catch the last train.",
-    opts:["Unfortunate","Unfortunating","Unfortunately","Unfortunated"], a:2,
-    exp:"<strong>Unfortunately</strong> — sentence adverb. <em>Unfortunate</em> is the adjective." },
-  { tag:"SADV", root:"obvious",
-    q:"___, the management had not considered the impact on employees.",
-    opts:["Obvious","Obvioused","Obviousness","Obviously"], a:3,
-    exp:"<strong>Obviously</strong> — sentence adverb (-ly form of the adjective <em>obvious</em>)." },
-  { tag:"SADV", root:"clear",
-    q:"___, there has been a serious misunderstanding between the two departments.",
-    opts:["Clear","Cleared","Clearing","Clearly"], a:3,
-    exp:"<strong>Clearly</strong> — sentence adverb modifying the whole statement." },
-  { tag:"SADV", root:"amaze",
-    q:"___, she managed to finish the entire project in just one day.",
-    opts:["Amazing","Amazed","Amazingly","Amazement"], a:2,
-    exp:"<strong>Amazingly</strong> — sentence adverb. <em>Amazing</em> and <em>Amazed</em> are adjectives/participles, not sentence adverbs." },
-  { tag:"SADV", root:"disappoint",
-    q:"___, the concert was cancelled due to the singer's illness.",
-    opts:["Disappointing","Disappointed","Disappointment","Disappointingly"], a:3,
-    exp:"<strong>Disappointingly</strong> — sentence adverb. <em>Disappointing</em> is an adjective." },
-  { tag:"SADV", root:"typical",
-    q:"___, prices rise significantly in the weeks before the holiday season.",
-    opts:["Typical","Typicaling","Typically","Typicalled"], a:2,
-    exp:"<strong>Typically</strong> — sentence adverb formed by adding <em>-ly</em> to <em>typical</em>." },
-  { tag:"SADV", root:"general",
-    q:"___, the students found the exam easier than expected.",
-    opts:["General","Generalled","Generalling","Generally"], a:3,
-    exp:"<strong>Generally</strong> — sentence adverb from the adjective <em>general</em>." },
 
-  // ── [ADJ] noun/verb → adjective ──────────────────────────────────────
-  { tag:"ADJ", root:"week",
-    q:"My ___ fitness programme involves running in the park and two gym visits.",
-    opts:["week","weeks","weeking","weekly"], a:3,
-    exp:"<strong>weekly</strong> — we need an adjective to modify the noun <em>programme</em>. <em>Week</em> is a noun, not an adjective." },
-  { tag:"ADJ", root:"day",
-    q:"She has a strict ___ routine that she never breaks.",
-    opts:["day","days","dayly","daily"], a:3,
-    exp:"<strong>daily</strong> — adjective modifying <em>routine</em>. <em>Day</em> is a noun." },
-  { tag:"ADJ", root:"month",
-    q:"The team holds a ___ meeting to review progress.",
-    opts:["month","months","monthful","monthly"], a:3,
-    exp:"<strong>monthly</strong> — adjective meaning 'every month'. <em>Month</em> cannot directly modify a noun." },
-  { tag:"ADJ", root:"year",
-    q:"The company publishes a ___ report detailing its financial performance.",
-    opts:["year","years","yearful","yearly"], a:3,
-    exp:"<strong>yearly</strong> — adjective meaning 'every year'." },
+  // adj: friendly
   { tag:"ADJ", root:"friend",
     q:"The staff at the hotel were extremely ___ and helpful.",
     opts:["friend","friended","friending","friendly"], a:3,
     exp:"<strong>friendly</strong> — adjective formed by adding <em>-ly</em> to the noun <em>friend</em>." },
-  { tag:"ADJ", root:"cost",
-    q:"The repairs turned out to be far more ___ than expected.",
-    opts:["cost","costing","costed","costly"], a:3,
-    exp:"<strong>costly</strong> — adjective meaning 'expensive'. <em>Cost</em> alone cannot function as a predicate adjective here." },
-  { tag:"ADJ", root:"health",
-    q:"Eating a ___ diet is one of the most important things you can do.",
-    opts:["health","healthing","healthed","healthy"], a:3,
-    exp:"<strong>healthy</strong> — adjective formed from the noun <em>health</em>." },
-  { tag:"ADJ", root:"environment",
-    q:"We should all try to be more ___ in our daily choices.",
-    opts:["environment","environmental","environmenting","environmentful"], a:1,
-    exp:"<strong>environmental</strong> — adjective formed by adding <em>-al</em> to the noun." },
-  { tag:"ADJ", root:"profession",
-    q:"She gave a very ___ presentation that impressed everyone.",
-    opts:["profession","professioning","professionful","professional"], a:3,
-    exp:"<strong>professional</strong> — adjective from the noun <em>profession</em>." },
+
+  // adj: natural
   { tag:"ADJ", root:"nature",
     q:"The product is made entirely from ___ ingredients.",
     opts:["nature","naturing","natured","natural"], a:3,
     exp:"<strong>natural</strong> — adjective formed by adding <em>-al</em> to <em>nature</em>." },
-  { tag:"ADJ", root:"tradition",
-    q:"The festival features ___ music and dance from the region.",
-    opts:["tradition","traditioning","traditioned","traditional"], a:3,
-    exp:"<strong>traditional</strong> — adjective from the noun <em>tradition</em> + <em>-al</em>." },
-  { tag:"ADJ", root:"history",
-    q:"The old quarter of the city is a ___ area of great importance.",
-    opts:["history","historying","historied","historical"], a:3,
-    exp:"<strong>historical</strong> — adjective meaning 'relating to history'." },
 
-  // ── [NOUN] verb/gerund → correct noun form ───────────────────────────
+  // noun: application
   { tag:"NOUN", root:"apply",
     q:"Please write all the relevant information into this ___ form.",
     opts:["applying","applied","appliance","application"], a:3,
     exp:"<strong>application</strong> — <em>application form</em> is the fixed compound noun. <em>Applied form</em> is not a standard English phrase." },
-  { tag:"NOUN", root:"photograph",
-    q:"After retiring, she decided to take up ___ as a new hobby.",
-    opts:["photographing","photographed","photographer","photography"], a:3,
-    exp:"<strong>photography</strong> — the noun for the activity/art form. <em>Photographing</em> is a gerund (verb form), not the noun for the hobby." },
-  { tag:"NOUN", root:"suggest",
-    q:"The committee reviewed every ___ before making their final decision.",
-    opts:["suggesting","suggested","suggestive","suggestion"], a:3,
-    exp:"<strong>suggestion</strong> — noun from the verb <em>suggest</em> + <em>-ion</em>." },
-  { tag:"NOUN", root:"discuss",
-    q:"After a long ___, they finally reached an agreement.",
-    opts:["discussing","discussed","discussive","discussion"], a:3,
-    exp:"<strong>discussion</strong> — noun from <em>discuss</em> + <em>-ion</em>." },
+
+  // noun: decision
   { tag:"NOUN", root:"decide",
     q:"The board had to make a very difficult ___ about the company's future.",
     opts:["deciding","decided","decisive","decision"], a:3,
     exp:"<strong>decision</strong> — noun from <em>decide</em>. Note the spelling change: <em>decide → decision</em>." },
-  { tag:"NOUN", root:"manage",
-    q:"Good time ___ is an essential skill in any professional environment.",
-    opts:["managing","managed","managerial","management"], a:3,
-    exp:"<strong>management</strong> — noun from <em>manage</em> + <em>-ment</em>. <em>Managing</em> is a gerund, not a standalone noun here." },
-  { tag:"NOUN", root:"communicate",
-    q:"Effective ___ is key to any successful working relationship.",
-    opts:["communicating","communicated","communicative","communication"], a:3,
-    exp:"<strong>communication</strong> — noun from <em>communicate</em> + <em>-ion</em>." },
-  { tag:"NOUN", root:"achieve",
-    q:"Winning the scholarship was her greatest ___ to date.",
-    opts:["achieving","achieved","achievable","achievement"], a:3,
-    exp:"<strong>achievement</strong> — noun from <em>achieve</em> + <em>-ment</em>." },
-  { tag:"NOUN", root:"investigate",
-    q:"The police launched a full ___ into the incident.",
-    opts:["investigating","investigated","investigative","investigation"], a:3,
-    exp:"<strong>investigation</strong> — noun from <em>investigate</em> + <em>-ion</em>." },
-  { tag:"NOUN", root:"introduce",
-    q:"The ___ of new technology has transformed the industry.",
-    opts:["introducing","introduced","introductive","introduction"], a:3,
-    exp:"<strong>introduction</strong> — noun from <em>introduce</em> + <em>-tion</em>." },
-  { tag:"NOUN", root:"educate",
-    q:"Access to quality ___ is a fundamental human right.",
-    opts:["educating","educated","educative","education"], a:3,
-    exp:"<strong>education</strong> — noun from <em>educate</em> + <em>-ion</em>." },
-  { tag:"NOUN", root:"organise",
-    q:"The ___ of the annual conference takes months of careful planning.",
-    opts:["organising","organised","organisational","organisation"], a:3,
-    exp:"<strong>organisation</strong> — noun from <em>organise</em> + <em>-ation</em>." },
-  { tag:"NOUN", root:"admire",
-    q:"She has always had a great ___ for people who overcome adversity.",
-    opts:["admiring","admired","admirable","admiration"], a:3,
-    exp:"<strong>admiration</strong> — noun from <em>admire</em>. Note: <em>admire → admiration</em> (not <em>admiring</em>)." },
-  { tag:"NOUN", root:"collect",
-    q:"He has an impressive ___ of vintage stamps from around the world.",
-    opts:["collecting","collected","collective","collection"], a:3,
-    exp:"<strong>collection</strong> — noun meaning a group of collected items. <em>Collecting</em> is the activity (gerund), not the name of the hobby/object." },
-  { tag:"NOUN", root:"qualify",
-    q:"You will need a professional ___ to apply for this position.",
-    opts:["qualifying","qualified","qualitative","qualification"], a:3,
-    exp:"<strong>qualification</strong> — the noun form. <em>Qualifying</em> is a verb form, not the correct noun here." },
 
-  // ── MIXED REVISION ───────────────────────────────────────────────────
-  { tag:"MIX", root:"harm",
-    q:"The chemicals in that product are potentially ___ to the skin.",
-    opts:["harm","harming","harmfull","harmful"], a:3,
-    exp:"<strong>harmful</strong> — adjective with <em>-ful</em> (one 'l'). <em>Harmfull</em> is a spelling error." },
-  { tag:"MIX", root:"complete",
-    q:"The renovation of the town hall has been ___ finished.",
-    opts:["complete","completeness","completely","completing"], a:2,
-    exp:"<strong>completely</strong> — adverb modifying the past participle <em>finished</em>." },
-  { tag:"MIX", root:"science",
-    q:"There is no ___ evidence to support that claim.",
-    opts:["science","sciencing","scienced","scientific"], a:3,
-    exp:"<strong>scientific</strong> — adjective from the noun <em>science</em>." },
-  { tag:"MIX", root:"excite",
-    q:"___, the results exceeded all our expectations.",
-    opts:["Exciting","Excited","Excitingly","Excitement"], a:2,
-    exp:"<strong>Excitingly</strong> — sentence adverb. <em>Exciting</em> and <em>Excited</em> are adjectives/participles." },
-  { tag:"MIX", root:"employ",
-    q:"The new scheme aims to reduce ___ in rural areas.",
-    opts:["employing","employed","employer","unemployment"], a:3,
-    exp:"<strong>unemployment</strong> — noun with negative prefix <em>un-</em> + <em>-ment</em>." },
-  { tag:"MIX", root:"correct",
-    q:"Please fill in all the fields ___ before submitting the form.",
-    opts:["correct","correctness","correcting","correctly"], a:3,
-    exp:"<strong>correctly</strong> — adverb modifying the verb <em>fill in</em>." },
-  { tag:"MIX", root:"hard",
-    q:"She worked ___ throughout the semester and deserved her grade.",
-    opts:["hard","hardly","hardness","harder"], a:0,
-    exp:"<strong>hard</strong> — <em>hard</em> is both an adjective and an adverb. <em>Hardly</em> means 'almost not', which is a completely different meaning." },
-  { tag:"MIX", root:"appear",
-    q:"The sudden ___ of the celebrity caused chaos in the crowd.",
-    opts:["appearing","appeared","appearance","apparence"], a:2,
-    exp:"<strong>appearance</strong> — noun from <em>appear</em> + <em>-ance</em>. Note the spelling: not <em>apparence</em>." },
-  { tag:"MIX", root:"rely",
-    q:"She is extremely ___ — she has never missed a deadline.",
-    opts:["rely","relying","reliable","reliance"], a:2,
-    exp:"<strong>reliable</strong> — adjective from <em>rely</em> + <em>-able</em> (with spelling change: <em>rely → reli-able</em>)." },
-  { tag:"MIX", root:"nation",
-    q:"The company operates at an ___ level across 40 countries.",
-    opts:["nation","naturing","nationed","international"], a:3,
-    exp:"<strong>international</strong> — adjective formed with prefix <em>inter-</em> + <em>nation</em> + <em>-al</em>." },
-  { tag:"MIX", root:"beauty",
-    q:"The garden was ___ maintained with flowers of every colour.",
-    opts:["beautiful","beautify","beauteous","beautifully"], a:3,
-    exp:"<strong>beautifully</strong> — adverb modifying the past participle <em>maintained</em>." },
-  { tag:"MIX", root:"thought",
-    q:"It was very ___ of you to remember my birthday.",
-    opts:["thought","thoughts","thoughtfull","thoughtful"], a:3,
-    exp:"<strong>thoughtful</strong> — adjective with <em>-ful</em> (one 'l'). <em>Thoughtfull</em> is a common spelling error." },
-  { tag:"MIX", root:"create",
-    q:"The award recognises outstanding ___ in the field of digital arts.",
-    opts:["creating","created","creative","creativity"], a:3,
-    exp:"<strong>creativity</strong> — abstract noun from the adjective <em>creative</em> + <em>-ity</em>." },
 ];
 
-// ═══════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════════════
 // STATE & ENGINE
-// ═══════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════════════
 let questions=[], current=0, score=0, wrongCount=0, skipCount=0;
 let answered=false, timer=null, timeLeft=300, segStates=[];
 let studentName='', answerLog=[];
@@ -718,6 +529,7 @@ function startQuiz(){
   current=0;score=0;wrongCount=0;skipCount=0;
   timeLeft=300;answered=false;
   segStates=Array(10).fill('pending');
+  document.getElementById('sent-badge').classList.remove('show');
   show('quiz-screen');
   buildProg();
   loadQ();
@@ -842,7 +654,7 @@ function endQuiz(){
   else{title='Keep Practising! 💪';sub='Review the word formation rules and try again.';}
   document.getElementById('result-title').textContent=title;
   document.getElementById('result-sub').textContent=sub;
-  sendResults('completed');
+  sendResults('completed', pct);
   show('result-screen');
 }
 
@@ -864,20 +676,37 @@ function updateTimerDisplay(){
 }
 
 function timeOut(){
+  const pct=Math.round((score/10)*100);
   document.getElementById('to-correct').textContent=score;
   document.getElementById('to-wrong').textContent=wrongCount;
   document.getElementById('to-skip').textContent=skipCount+(10-current-(answered?1:0));
-  sendResults('timeout');
+  sendResults('timeout', pct);
   show('timeout-screen');
 }
 
-function sendResults(status){
-  const pct=Math.round((score/10)*100);
+function sendResults(status, pct){
+  const finalPct = pct !== undefined ? pct : Math.round((score/10)*100);
+
+  // ── 1. Report score to parent platform (leaderboard) ──
+  try {
+    window.parent.postMessage(
+      { type: 'IELTS_QUIZ_SCORE', score: finalPct },
+      '*'
+    );
+    setTimeout(() => {
+      const badge = document.getElementById('sent-badge');
+      if (badge) badge.classList.add('show');
+    }, 600);
+  } catch(e) {}
+
+  // ── 2. Google Sheets (existing) ──
   const formData=new FormData();
-  formData.append('name',  studentName);
-  formData.append('score', pct);
-  formData.append('date',  new Date().toLocaleString());
-  fetch(SHEETS_URL,{method:'POST',body:formData});
+  formData.append('name',   studentName);
+  formData.append('score',  finalPct);
+  formData.append('quiz',   'Word Formation B2');
+  formData.append('date',   new Date().toLocaleString());
+  formData.append('status', status);
+  fetch(SHEETS_URL,{method:'POST',body:formData}).catch(()=>{});
 }
 </script>
 </body>
